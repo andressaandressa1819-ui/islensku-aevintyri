@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="is"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snjalli íslenskuvinurinn</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#f2dff0 0 20%,#e8f2cf 20%);font:17px system-ui;color:#294438}main{max-width:620px;margin:auto;padding:14px}header,.card{background:#fffaf0;border-radius:24px;padding:18px;margin:12px 0;box-shadow:0 5px 18px #5552}header{text-align:center}.bear{font-size:60px}h1{font-size:25px;margin:0}select,button{font:inherit;border:0;border-radius:14px;padding:13px;width:100%;margin:5px 0}select{background:#eaf0e7;color:#294438}.stats{display:flex;gap:8px}.stats span{background:white;border-radius:12px;padding:10px;flex:1;text-align:center;font-weight:bold}.map{display:grid;grid-template-columns:1fr 1fr;gap:10px}.level{background:#e8f1df;border-radius:18px;padding:12px;text-align:center}.level b{display:block}.level button,.primary{background:#527d68;color:white;font-weight:bold}.answer{background:#e8eee7;color:#294438;text-align:left}.hidden{display:none}.bar{height:9px;background:#eee;border-radius:9px}.bar i{display:block;background:#f2bd55;height:9px;border-radius:9px;width:0}#feedback{text-align:center;font-weight:bold;min-height:28px}
+</style>
+<main>
+<header><div class="bear">🐻</div><h1>Snjalli íslenskuvinurinn</h1><p id="welcome">Lærðu íslensku með skemmtilegum ævintýrum!</p><label id="languageLabel">Veldu tungumál</label>
+<select id="language"><option value="is">🇮🇸 Íslenska</option><option value="pt">🇧🇷 Português</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="tl">🇵🇭 Filipino</option><option value="th">🇹🇭 ภาษาไทย</option></select></header>
+<div class="stats"><span>⭐ <b id="stars">0</b></span><span>🏅 <b id="done">0</b>/4</span><span>❤️ 3</span></div>
+<section class="card" id="home"><h2 id="mapTitle">🗺️ Ævintýrakortið</h2><p id="intro">Veldu svæði og hjálpaðu birninum að læra íslensku!</p><div class="map">
+<div class="level">👋<b id="l1">1. Kveðjur</b><button onclick="start(0)" class="primary" id="p1">Spila</button></div>
+<div class="level">📚<b id="l2">2. Orðaforði</b><button onclick="start(1)" class="primary" id="p2">Spila</button></div>
+<div class="level">✏️<b id="l3">3. Málfræði</b><button onclick="start(2)" class="primary" id="p3">Spila</button></div>
+<div class="level">🌈<b id="l4">4. Kyn nafnorða</b><button onclick="start(3)" class="primary" id="p4">Spila</button></div></div></section>
+<section class="card hidden" id="quiz"><b id="count">1/5</b><div class="bar"><i id="progress"></i></div><h2 id="question"></h2><div id="answers"></div><p id="feedback"></p><button class="primary hidden" id="next" onclick="next()">Næsta spurning</button><button onclick="home()" id="back">← Aftur á kortið</button></section>
+<section class="card"><h3 id="helpTitle">💡 Hjálp</h3><p id="help">Veldu tungumál og spilaðu stigin. Þú færð stjörnur fyrir rétt svör!</p></section>
+</main>
+<script>
+const words=[
+[['Hvað þýðir „Halló“?',['Hello','Goodbye','Thank you'],0],['Hvað þýðir „Takk“?',['Please','Thank you','Good night'],1],['Hvað þýðir „Bless“?',['Goodbye','Hello','Water'],0],['Hvað þýðir „Góðan daginn“?',['Good morning/day','Good night','Sorry'],0],['Hvað þýðir „Góða nótt“?',['Good night','Good morning','Welcome'],0]],
+[['Hvað þýðir „hús“?',['House','Car','Book'],0],['Hvað þýðir „bíll“?',['Water','Car','Dog'],1],['Hvað þýðir „vatn“?',['Water','Food','Friend'],0],['Hvað þýðir „bók“?',['Book','School','Cat'],0],['Hvað þýðir „hundur“?',['Cat','Dog','Bird'],1]],
+[['Hvað þýðir „Ég heiti Anna“?',['My name is Anna','I am hungry','I live here'],0],['Veldu rétt: „Ég ___ íslensku.“',['tala','tal','talar'],0],['Hvað þýðir „Hvernig hefurðu það?“',['How are you?','Where are you?','What is this?'],0],['Veldu rétt: „Hún ___ hér.“',['býr','bý','búa'],0],['Hvað þýðir „Ég skil ekki“?',['I do not understand','I am happy','I am learning'],0]],
+[['Hvaða kyn hefur „maður“?',['KK','KVK','HK'],0],['Hvaða kyn hefur „kona“?',['KK','KVK','HK'],1],['Hvaða kyn hefur „barn“?',['KK','KVK','HK'],2],['Hvaða kyn hefur „bíll“?',['KK','KVK','HK'],0],['Hvaða kyn hefur „borð“?',['KK','KVK','HK'],2]]
+];
+const T={
+is:['Lærðu íslensku með skemmtilegum ævintýrum!','Veldu tungumál','🗺️ Ævintýrakortið','Veldu svæði og hjálpaðu birninum að læra íslensku!','Spila','💡 Hjálp','Veldu tungumál og spilaðu stigin. Þú færð stjörnur fyrir rétt svör!','Næsta spurning','← Aftur á kortið','Rétt hjá þér! ⭐','Ekki alveg! Prófaðu aftur næst.','Frábært! Þú kláraðir stigið! 🎉'],
+pt:['Aprenda islandês com aventuras divertidas!','Escolha seu idioma','🗺️ Mapa da aventura','Escolha uma fase e ajude o ursinho a aprender islandês!','Jogar','💡 Ajuda','Escolha um idioma e jogue. Ganhe estrelas pelas respostas certas!','Próxima pergunta','← Voltar ao mapa','Muito bem! ⭐','Não foi dessa vez! Tente novamente.','Incrível! Você terminou a fase! 🎉'],
+en:['Learn Icelandic through fun adventures!','Choose your language','🗺️ Adventure map','Choose a level and help the bear learn Icelandic!','Play','💡 Help','Choose a language and play. Earn stars for correct answers!','Next question','← Back to map','Well done! ⭐','Not quite! Try again next time.','Amazing! You finished the level! 🎉'],
+es:['¡Aprende islandés con aventuras divertidas!','Elige tu idioma','🗺️ Mapa de aventura','Elige un nivel y ayuda al oso a aprender islandés.','Jugar','💡 Ayuda','Elige un idioma y juega. ¡Gana estrellas!','Siguiente pregunta','← Volver al mapa','¡Muy bien! ⭐','¡Inténtalo de nuevo!','¡Terminaste el nivel! 🎉'],
+fr:['Apprends l’islandais en t’amusant !','Choisis ta langue','🗺️ Carte de l’aventure','Aide l’ours à apprendre l’islandais !','Jouer','💡 Aide','Choisis une langue et gagne des étoiles !','Question suivante','← Retour à la carte','Bravo ! ⭐','Réessaie !','Niveau terminé ! 🎉'],
+de:['Lerne Isländisch mit Abenteuern!','Wähle deine Sprache','🗺️ Abenteuerkarte','Hilf dem Bären, Isländisch zu lernen!','Spielen','💡 Hilfe','Spiele und sammle Sterne für richtige Antworten!','Nächste Frage','← Zurück zur Karte','Sehr gut! ⭐','Versuche es noch einmal!','Level geschafft! 🎉'],
+tl:['Matuto ng Icelandic sa masasayang pakikipagsapalaran!','Piliin ang iyong wika','🗺️ Mapa ng pakikipagsapalaran','Tulungan ang oso na matuto ng Icelandic!','Maglaro','💡 Tulong','Maglaro at makakuha ng bituin sa tamang sagot!','Susunod na tanong','← Bumalik sa mapa','Magaling! ⭐','Subukan muli!','Natapos mo ang antas! 🎉'],
+th:['เรียนภาษาไอซ์แลนด์ผ่านการผจญภัย!','เลือกภาษาของคุณ','🗺️ แผนที่การผจญภัย','ช่วยหมีเรียนภาษาไอซ์แลนด์!','เล่น','💡 วิธีช่วยเหลือ','เล่นเกมและรับดาวเมื่อตอบถูก!','คำถามถัดไป','← กลับไปที่แผนที่','เก่งมาก! ⭐','ลองอีกครั้งนะ','ผ่านระดับนี้แล้ว! 🎉']
+};
+let lang='is',stage=0,n=0,score=0,stars=+(localStorage.snjalliStars||0),done=+(localStorage.snjalliDone||0);
+const $=x=>document.getElementById(x);
+function setLang(){lang=$('language').value;let t=T[lang];['welcome','languageLabel','mapTitle','intro','p1','p2','p3','p4','helpTitle','help','next','back'].forEach((id,i)=>$(id).textContent=t[[0,1,2,3,4,4,4,4,5,6,7,8][i]]);}
+function stats(){$('stars').textContent=stars;$('done').textContent=done}
+function start(s){stage=s;n=0;score=0;$('home').classList.add('hidden');$('quiz').classList.remove('hidden');show()}
+function show(){let q=words[stage][n];$('count').textContent=(n+1)+'/5';$('progress').style.width=(n*20)+'%';$('question').textContent=q[0];$('answers').innerHTML='';$('feedback').textContent='';$('next').classList.add('hidden');q[1].forEach((a,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=a;b.onclick=()=>pick(i);$('answers').append(b)})}
+function pick(i){let q=words[stage][n];[...$('answers').children].forEach((b,j)=>{b.disabled=true;if(j===q[2])b.style.background='#cfe8c9'});if(i===q[2]){score++;stars++;$('feedback').textContent=T[lang][9]}else $('feedback').textContent=T[lang][10];localStorage.snjalliStars=stars;stats();$('next').classList.remove('hidden')}
+function next(){if(n<4){n++;show()}else{done=Math.max(done,stage+1);localStorage.snjalliDone=done;stats();$('question').textContent=T[lang][11];$('answers').innerHTML='';$('feedback').textContent='⭐ '+score+'/5';$('progress').style.width='100%';$('next').classList.add('hidden')}}
+function home(){$('quiz').classList.add('hidden');$('home').classList.remove('hidden')}
+$('language').onchange=setLang;setLang();stats();
+</script></main></html>
